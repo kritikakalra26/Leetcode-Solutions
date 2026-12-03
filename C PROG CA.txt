@@ -1,0 +1,355 @@
+1. TWO-SUM
+
+#include <stdlib.h>
+
+double* convertTemperature(double celsius, int* returnSize) {
+    double* ans = (double*)malloc(2 * sizeof(double));
+    ans[0] = celsius + 273.15;
+    ans[1] = celsius * 1.80 + 32.0;
+    *returnSize = 2;
+    return ans;
+}
+
+
+
+
+
+
+
+
+15.3SUM
+
+#include <stdlib.h>
+
+int compareInt(const void* a, const void* b) {
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    return (x > y) - (x < y);
+}
+
+int** threeSum(int* nums, int numsSize, int* returnSize,
+               int** returnColumnSizes) {
+    int capacity = numsSize * numsSize;
+    int** result = (int**)malloc(capacity * sizeof(int*));
+    *returnColumnSizes = (int*)malloc(capacity * sizeof(int));
+    *returnSize = 0;
+
+    qsort(nums, numsSize, sizeof(int), compareInt);
+
+    for (int i = 0; i < numsSize - 2; i++) {
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+        if (nums[i] > 0) break;
+
+        int left = i + 1;
+        int right = numsSize - 1;
+
+        while (left < right) {
+            long sum = (long)nums[i] + nums[left] + nums[right];
+
+            if (sum < 0) {
+                left++;
+            } else if (sum > 0) {
+                right--;
+            } else {
+                int* triplet = (int*)malloc(3 * sizeof(int));
+                triplet[0] = nums[i];
+                triplet[1] = nums[left];
+                triplet[2] = nums[right];
+
+                result[*returnSize] = triplet;
+                (*returnColumnSizes)[*returnSize] = 3;
+                (*returnSize)++;
+
+                left++;
+                right--;
+
+                while (left < right && nums[left] == nums[left - 1]) left++;
+                while (left < right && nums[right] == nums[right + 1]) right--;
+            }
+        }
+    }
+    return result;
+}
+
+
+
+
+
+121BEST TIME TO BUY AND SELL STOCK
+
+
+int maxProfit(int* prices, int pricesSize) {
+    int minPrice = prices[0];
+    int bestProfit = 0;
+
+    for (int i = 1; i < pricesSize; i++) {
+        int profit = prices[i] - minPrice;
+        if (profit > bestProfit) bestProfit = profit;
+        if (prices[i] < minPrice) minPrice = prices[i];
+    }
+    return bestProfit;
+}
+
+
+
+
+125 VALID PALINDROME
+
+
+#include <string.h>
+#include <stdbool.h>
+#include <ctype.h>
+
+bool isPalindrome(char* s) {
+    int left = 0;
+    int right = (int)strlen(s) - 1;
+
+    while (left < right) {
+        while (left < right && !isalnum((unsigned char)s[left])) left++;
+        while (left < right && !isalnum((unsigned char)s[right])) right--;
+
+        if (tolower((unsigned char)s[left]) !=
+            tolower((unsigned char)s[right])) {
+            return false;
+        }
+        left++;
+        right--;
+    }
+    return true;
+}
+
+
+
+
+217 CONTAINS DUPLICATE
+
+#include <stdbool.h>
+
+bool containsDuplicate(int* nums, int numsSize) {
+    for (int i = 0; i < numsSize; i++) {
+        for (int j = i + 1; j < numsSize; j++) {
+            if (nums[i] == nums[j]) return true;
+        }
+    }
+    return false;
+}
+
+
+
+
+238 PRODUCT OF ARRAY EXCEPT SELF
+
+
+#include <stdlib.h>
+
+int* productExceptSelf(int* nums, int numsSize, int* returnSize) {
+    int* answer = (int*)malloc(numsSize * sizeof(int));
+
+    int prefix = 1;
+    for (int i = 0; i < numsSize; i++) {
+        answer[i] = prefix;
+        prefix *= nums[i];
+    }
+
+    int suffix = 1;
+    for (int i = numsSize - 1; i >= 0; i--) {
+        answer[i] *= suffix;
+        suffix *= nums[i];
+    }
+
+    *returnSize = numsSize;
+    return answer;
+}
+
+
+
+268 MISSING NUMBER
+
+int missingNumber(int* nums, int numsSize) {
+    int expected = numsSize * (numsSize + 1) / 2;
+    int actual = 0;
+
+    for (int i = 0; i < numsSize; i++) {
+        actual += nums[i];
+    }
+    return expected - actual;
+}
+
+
+
+283 MOVE ZEROES 
+
+void moveZeroes(int* nums, int numsSize) {
+    int position = 0;
+
+    for (int i = 0; i < numsSize; i++) {
+        if (nums[i] != 0) {
+            nums[position] = nums[i];
+            position++;
+        }
+    }
+
+    while (position < numsSize) {
+        nums[position] = 0;
+        position++;
+    }
+}
+
+
+
+412 FIZZ BUZZ
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+char** fizzBuzz(int n, int* returnSize) {
+    char** ans = (char**)malloc(n * sizeof(char*));
+    *returnSize = n;
+
+    for (int i = 1; i <= n; i++) {
+        ans[i - 1] = (char*)malloc(9 * sizeof(char));
+        if (i % 15 == 0) strcpy(ans[i - 1], "FizzBuzz");
+        else if (i % 3 == 0) strcpy(ans[i - 1], "Fizz");
+        else if (i % 5 == 0) strcpy(ans[i - 1], "Buzz");
+        else sprintf(ans[i - 1], "%d", i);
+    }
+    return ans;
+}
+
+
+
+
+1295 FIND NUMBERS WITH EVEN NUMBER OF DIGITS
+
+int findNumbers(int* nums, int numsSize) {
+    int answer = 0;
+
+    for (int i = 0; i < numsSize; i++) {
+        int x = nums[i];
+        int digits = 0;
+        while (x > 0) {
+            digits++;
+            x /= 10;
+        }
+        if (digits % 2 == 0) answer++;
+    }
+    return answer;
+}
+
+
+
+
+1365 HOW MANY NUMBERS ARE SMALLER THAN THE CURRENT NUMBER 
+
+#include <stdlib.h>
+
+int* smallerNumbersThanCurrent(int* nums, int numsSize, int* returnSize) {
+    int* ans = (int*)malloc(numsSize * sizeof(int));
+
+    for (int i = 0; i < numsSize; i++) {
+        int count = 0;
+        for (int j = 0; j < numsSize; j++) {
+            if (nums[j] < nums[i]) count++;
+        }
+        ans[i] = count;
+    }
+    *returnSize = numsSize;
+    return ans;
+}
+
+
+
+1480 RUNNING SUM OF 1D ARRAY
+
+#include <stdlib.h>
+
+int* runningSum(int* nums, int numsSize, int* returnSize) {
+    int* ans = (int*)malloc(numsSize * sizeof(int));
+    int sum = 0;
+
+    for (int i = 0; i < numsSize; i++) {
+        sum += nums[i];
+        ans[i] = sum;
+    }
+    *returnSize = numsSize;
+    return ans;
+}
+
+
+
+1512 NUMBER OF GOOD PAIRS
+
+int numIdenticalPairs(int* nums, int numsSize) {
+    int pairs = 0;
+
+    for (int i = 0; i < numsSize; i++) {
+        for (int j = i + 1; j < numsSize; j++) {
+            if (nums[i] == nums[j]) pairs++;
+        }
+    }
+    return pairs;
+}
+
+
+
+1672 RICHEST CUSTOMER WEALTH 
+
+
+int maximumWealth(int** accounts, int accountsSize, int* accountsColSize) {
+    int max = 0;
+
+    for (int i = 0; i < accountsSize; i++) {
+        int sum = 0;
+
+        for (int j = 0; j < accountsColSize[i]; j++) {
+            sum = sum + accounts[i][j];
+        }
+
+        if (sum > max) {
+            max = sum;
+        }
+    }
+
+    return max;
+}
+
+
+
+1929 CONCATENATION OF ARRAY 
+
+#include <stdlib.h>
+
+int* getConcatenation(int* nums, int numsSize, int* returnSize) {
+    int* ans = (int*)malloc(2 * numsSize * sizeof(int));
+
+    for (int i = 0; i < numsSize; i++) {
+        ans[i] = nums[i];
+        ans[i + numsSize] = nums[i];
+    }
+    *returnSize = 2 * numsSize;
+    return ans;
+}
+
+
+
+2235 ADD TWO INTEGERS 
+
+int sum(int num1, int num2) {
+    return num1 + num2;
+}
+
+
+
+2469 CONVERT THE TEMPERATURE 
+
+
+#include <stdlib.h>
+
+double* convertTemperature(double celsius, int* returnSize) {
+    double* ans = (double*)malloc(2 * sizeof(double));
+    ans[0] = celsius + 273.15;
+    ans[1] = celsius * 1.80 + 32.0;
+    *returnSize = 2;
+    return ans;
+}
